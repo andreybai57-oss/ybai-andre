@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>YbaiTech Market - Ngaoundéré</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:linear-gradient(135deg,#4B0082,#FFD700);
+background-size:400% 400%;
+animation:bg 15s infinite;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+header{
+background:linear-gradient(270deg,#FFD700,#FFC700,#FFD700);
+color:white;
+text-align:center;
+padding:25px;
+font-size:28px;
+font-weight:bold;
+}
+
+nav{
+background:#222;
+padding:12px;
+text-align:center;
+}
+
+nav a{
+color:white;
+margin:0 15px;
+text-decoration:none;
+font-weight:bold;
+}
+
+#formProduit{
+background:white;
+width:350px;
+margin:30px auto;
+padding:20px;
+border-radius:12px;
+box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+#formProduit input,
+#formProduit select{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+#formProduit button{
+width:100%;
+padding:12px;
+background:#FFD700;
+border:none;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+
+#imagePreview{
+width:150px;
+height:150px;
+display:block;
+margin:auto;
+object-fit:cover;
+border-radius:10px;
+}
+
+.produits{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+padding:20px;
+}
+
+.produit{
+background:white;
+width:230px;
+margin:15px;
+padding:15px;
+border-radius:12px;
+box-shadow:0 6px 15px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+.produit img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.produit button{
+background:#25D366;
+color:white;
+border:none;
+padding:10px;
+margin-top:10px;
+width:100%;
+border-radius:8px;
+cursor:pointer;
+}
+
+footer{
+background:#222;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+🛒 YbaiTech Market<br>
+Marché local - Ngaoundéré
+</header>
+
+<nav>
+<a href="#">Accueil</a>
+<a href="#formProduit">Vendre</a>
+<a href="#produitsSection">Produits</a>
+</nav>
+
+<div id="formProduit">
+
+<h2>Ajouter un produit</h2>
+
+<input type="text" id="nomProduit" placeholder="Nom du produit">
+
+<input type="text" id="prixProduit" placeholder="Prix en FCFA">
+
+<select id="categorieProduit">
+<option value="Téléphone">Téléphone</option>
+<option value="Habits">Habits</option>
+<option value="Chaussures">Chaussures</option>
+<option value="Autre">Autre</option>
+</select>
+
+<input type="text" id="contactVendeur" placeholder="Téléphone ou WhatsApp">
+
+<button onclick="document.getElementById('imageProduit').click()">
+Ajouter une image
+</button>
+
+<input type="file" id="imageProduit" accept="image/*" style="display:none;" onchange="previewImage(event)">
+
+<img id="imagePreview" src="https://via.placeholder.com/150">
+
+<button onclick="ajouterProduit()">Publier produit</button>
+
+</div>
+
+<div class="produits" id="produitsSection"></div>
+
+<footer>
+© 2026 YbaiTech Market
+</footer>
+
+<script>
+
+let produits = JSON.parse(localStorage.getItem("produits")) || []
+let publicationsVendeur = JSON.parse(localStorage.getItem("vendeurs")) || {}
+
+function previewImage(event){
+
+let preview = document.getElementById("imagePreview")
+preview.src = URL.createObjectURL(event.target.files[0])
+
+}
+
+function ajouterProduit(){
+
+let nom = document.getElementById("nomProduit").value
+let prix = document.getElementById("prixProduit").value
+let cat = document.getElementById("categorieProduit").value
+let contact = document.getElementById("contactVendeur").value
+let imageInput = document.getElementById("imageProduit")
+
+if(!nom || !prix || !contact){
+alert("Remplissez tous les champs")
+return
+}
+
+if(!publicationsVendeur[contact]){
+publicationsVendeur[contact] = 0
+}
+
+if(publicationsVendeur[contact] >= 10){
+
+let payer = confirm(
+"Vous avez utilisé vos 10 publications gratuites.\n\n"+
+"Pour publier encore vous devez payer 200 FCFA.\n\n"+
+"Cliquez OK pour payer."
+)
+
+if(payer){
+
+payerPublication(contact)
+return
+
+}else{
+
+return
+
+}
+
+}
+
+publierProduit()
+
+}
+
+function publierProduit(){
+
+let nom = document.getElementById("nomProduit").value
+let prix = document.getElementById("prixProduit").value
+let cat = document.getElementById("categorieProduit").value
+let contact = document.getElementById("contactVendeur").value
+let imageInput = document.getElementById("imageProduit")
+
+publicationsVendeur[contact]++
+
+let produit = {
+nom:nom,
+prix:prix,
+categorie:cat,
+contact:contact
+}
+
+if(imageInput.files.length>0){
+produit.image = URL.createObjectURL(imageInput.files[0])
+}else{
+produit.image="https://via.placeholder.com/200"
+}
+
+produits.push(produit)
+
+localStorage.setItem("produits",JSON.stringify(produits))
+localStorage.setItem("vendeurs",JSON.stringify(publicationsVendeur))
+
+afficherProduits()
+
+document.getElementById("nomProduit").value=""
+document.getElementById("prixProduit").value=""
+document.getElementById("contactVendeur").value=""
+document.getElementById("imageProduit").value=""
+document.getElementById("imagePreview").src="https://via.placeholder.com/150"
+
+alert("Produit publié")
+
+}
+
+function payerPublication(contact){
+
+let numero="2376XXXXXXXX" // TON NUMERO
+
+let message="Bonjour je veux payer 200 FCFA pour publier un produit sur YbaiTech Market"
+
+let choix = prompt(
+"Tapez :\n1 pour Orange Money\n2 pour MTN MoMo"
+)
+
+if(choix==1){
+
+window.open("https://wa.me/"+numero+"?text="+encodeURIComponent(message))
+
+}
+
+if(choix==2){
+
+window.open("https://wa.me/"+numero+"?text="+encodeURIComponent(message))
+
+}
+
+}
+
+function afficherProduits(){
+
+let section = document.getElementById("produitsSection")
+
+section.innerHTML=""
+
+produits.forEach(p=>{
+
+let div=document.createElement("div")
+
+div.className="produit"
+
+div.innerHTML=`
+<img src="${p.image}">
+<h3>${p.nom}</h3>
+<p>${p.prix} FCFA</p>
+<button onclick="contacter('${p.contact}','${p.nom}')">Contacter vendeur</button>
+`
+
+section.appendChild(div)
+
+})
+
+}
+
+function contacter(numero,produit){
+
+let message="Bonjour je suis intéressé par votre produit : "+produit
+
+window.open("https://wa.me/"+numero+"?text="+encodeURIComponent(message))
+
+}
+
+afficherProduits()
+
+</script>
+
+</body>
+</html>
